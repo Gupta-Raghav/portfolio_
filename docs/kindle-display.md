@@ -9,9 +9,9 @@ The Kindle polls `GET /api/kindle?k=<device key>` every 30 s with `curl`.
 | Variable | Value |
 |---|---|
 | `KINDLE_READ_WRITE_TOKEN` | Created by connecting a new **private** Blob store with env prefix `KINDLE`. Do not reuse the Cocoa stores. |
-| `KINDLE_UPLOAD_KEY` | Random secret (>= 32 chars), typed into the page to upload. |
 | `KINDLE_DEVICE_KEY` | Random secret (>= 32 chars), used only by the Kindle. |
 
+Uploads are intentionally open to anyone (it is a toy); the API only accepts a 600x800 PNG up to 2 MB.
 Missing configuration returns 503 (fail closed).
 
 ## Cost

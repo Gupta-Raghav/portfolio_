@@ -2,11 +2,9 @@
   const W = 600, H = 800, LEVELS = 16;
   const $ = (id) => document.getElementById(id);
   const drop = $('drop'), file = $('file'), editor = $('editor'), canvas = $('preview'), msg = $('msg');
-  const keyInput = $('key'), remember = $('remember');
   const state = { img: null, rot: 0, flip: false };
 
-  const saved = localStorage.getItem('kindleUploadKey');
-  if (saved) { keyInput.value = saved; remember.checked = true; }
+  localStorage.removeItem('kindleUploadKey'); // no longer used
 
   drop.onclick = () => file.click();
   drop.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') file.click(); };
@@ -102,17 +100,13 @@
   }
 
   async function send() {
-    const key = keyInput.value.trim();
-    if (!key) { msg.textContent = 'Enter the upload key.'; return; }
-    if (remember.checked) localStorage.setItem('kindleUploadKey', key);
-    else localStorage.removeItem('kindleUploadKey');
     const btn = $('sendBtn');
     btn.disabled = true;
     msg.textContent = 'Sending...';
     try {
       const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
-      const res = await fetch('/api/kindle', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Upload-Key': key }, body: blob });
-      msg.textContent = res.ok ? 'Sent. The Kindle will show it within about a minute.' : res.status === 401 ? 'Wrong upload key.' : 'Upload failed: ' + (await res.text());
+      const res = await fetch('/api/kindle', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+      msg.textContent = res.ok ? 'Sent. The Kindle will show it within about a minute.' : 'Upload failed: ' + (await res.text());
     } catch (e) {
       msg.textContent = 'Upload failed: ' + e.message;
     } finally {

@@ -4,7 +4,7 @@ import { invalidateByTag } from '@vercel/functions';
 
 // Kindle display endpoint.
 //   GET  /api/kindle?k=<KINDLE_DEVICE_KEY>   -> current 600x800 PNG (cached at the CDN, purged on upload)
-//   POST /api/kindle  X-Upload-Key: <KINDLE_UPLOAD_KEY>, body = 600x800 PNG
+//   POST /api/kindle  body = 600x800 PNG (open to anyone, by choice; validated and size-capped)
 // Storage is a dedicated private Blob store (KINDLE_READ_WRITE_TOKEN). Missing configuration fails closed.
 
 const PATHNAME = 'kindle/current.png';
@@ -71,7 +71,6 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      if (!keyMatches(req.headers['x-upload-key'], process.env.KINDLE_UPLOAD_KEY)) return send(res, 401, 'unauthorized');
       const declared = Number(req.headers['content-length'] || 0);
       if (declared > MAX_BYTES) return send(res, 413, 'too large');
       const body = await readBody(req);
