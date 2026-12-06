@@ -18,5 +18,6 @@ Missing configuration returns 503 (fail closed).
 
 Private Blob reads count as Simple Operations (10k/month on Hobby), and a 30 s poll is about 86k requests/month.
 The GET response is cached on Vercel's CDN (`Vercel-CDN-Cache-Control`) with cache tag `kindle-current`;
-each upload calls `invalidateByTag`, so only the first poll after an upload reaches Blob.
+each upload calls `invalidateByTag`, so only the first poll after an upload reaches Blob. That read uses `useCache: false`; Blob's own cache can serve the previous
+version of an overwritten blob for up to 60 s, which would otherwise be re-cached at the CDN.
 401/404/503 responses are `no-store` and never cached. The device key is part of the URL and therefore of the CDN cache key.

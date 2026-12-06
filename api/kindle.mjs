@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       const k = new URL(req.url, 'http://x').searchParams.get('k');
       if (!keyMatches(k, process.env.KINDLE_DEVICE_KEY)) return send(res, 401, 'unauthorized');
       let result;
-      try { result = await get(PATHNAME, { token, access: 'private' }); }
+      try { result = await get(PATHNAME, { token, access: 'private', useCache: false }); }
       catch (error) { if (error instanceof BlobNotFoundError) return send(res, 404, 'no image yet'); throw error; }
       if (!result || result.statusCode !== 200) return send(res, 404, 'no image yet');
       const png = Buffer.from(await new Response(result.stream).arrayBuffer());
