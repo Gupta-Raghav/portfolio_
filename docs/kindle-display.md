@@ -21,3 +21,11 @@ The GET response is cached on Vercel's CDN (`Vercel-CDN-Cache-Control`) with cac
 each upload calls `invalidateByTag`, so only the first poll after an upload reaches Blob. That read uses `useCache: false`; Blob's own cache can serve the previous
 version of an overwritten blob for up to 60 s, which would otherwise be re-cached at the CDN.
 401/404/503 responses are `no-store` and never cached. The device key is part of the URL and therefore of the CDN cache key.
+
+## Two Vercel projects
+
+The repo deploys to two projects: `portfolio` (portfolio-nine-woad-49.vercel.app) holds the `kindle` Blob store,
+and `guptaraghav` (guptaraghav.vercel.app) does not. On `guptaraghav.vercel.app`, `/api/kindle` is rewritten to the
+`portfolio` project so uploads from either domain land in the same store and purge the same CDN cache.
+The Kindle reads from portfolio-nine-woad-49.vercel.app directly; reading through the rewrite would be cached on
+`guptaraghav`, which upload purges do not reach.

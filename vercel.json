@@ -1,6 +1,16 @@
 {
   "rewrites": [
     {
+      "source": "/api/kindle",
+      "has": [
+        {
+          "type": "host",
+          "value": "guptaraghav.vercel.app"
+        }
+      ],
+      "destination": "https://portfolio-nine-woad-49.vercel.app/api/kindle"
+    },
+    {
       "source": "/api/auth/:path*",
       "destination": "/api/cocoa?endpoint=/api/auth/:path*"
     },
