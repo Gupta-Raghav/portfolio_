@@ -1,0 +1,22 @@
+# Kindle display (`/kindle/`)
+
+A standalone, unlinked page for sending a photo to a jailbroken Kindle 7 (600x800, 16 grays).
+The browser rotates, crops or fits, grayscales and dithers the image, then uploads a 600x800 PNG.
+The Kindle polls `GET /api/kindle?k=<device key>` every 30 s with `curl`.
+
+## Configuration (Vercel project, Production and Preview)
+
+| Variable | Value |
+|---|---|
+| `KINDLE_READ_WRITE_TOKEN` | Created by connecting a new **private** Blob store with env prefix `KINDLE`. Do not reuse the Cocoa stores. |
+| `KINDLE_UPLOAD_KEY` | Random secret (>= 32 chars), typed into the page to upload. |
+| `KINDLE_DEVICE_KEY` | Random secret (>= 32 chars), used only by the Kindle. |
+
+Missing configuration returns 503 (fail closed).
+
+## Cost
+
+Private Blob reads count as Simple Operations (10k/month on Hobby), and a 30 s poll is about 86k requests/month.
+The GET response is cached on Vercel's CDN (`Vercel-CDN-Cache-Control`) with cache tag `kindle-current`;
+each upload calls `invalidateByTag`, so only the first poll after an upload reaches Blob.
+401/404/503 responses are `no-store` and never cached. The device key is part of the URL and therefore of the CDN cache key.

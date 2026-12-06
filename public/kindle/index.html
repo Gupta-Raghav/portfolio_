@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kindle display</title>
+<link rel="stylesheet" href="/kindle/kindle.css">
+</head>
+<body>
+<main>
+  <h1>Kindle display</h1>
+  <div id="drop" tabindex="0">Drop a photo here, or click to choose
+    <input id="file" type="file" accept="image/*" hidden>
+  </div>
+  <div id="editor" hidden>
+    <canvas id="preview" width="600" height="800"></canvas>
+    <div class="controls">
+      <button id="rotL" title="Rotate left">&#8634; Left</button>
+      <button id="rotR" title="Rotate right">&#8635; Right</button>
+      <button id="rot180">180&deg;</button>
+      <button id="flip">Mirror</button>
+      <span class="sep"></span>
+      <label><input type="radio" name="mode" value="fill" checked> Fill (crop)</label>
+      <label><input type="radio" name="mode" value="fit"> Fit (white bars)</label>
+      <label><input type="checkbox" id="contrast" checked> Auto contrast</label>
+    </div>
+    <div class="send">
+      <input id="key" type="password" placeholder="Upload key" autocomplete="off">
+      <label><input type="checkbox" id="remember"> Remember on this device</label>
+      <button id="sendBtn" class="primary">Send to Kindle</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </div>
+  <p class="note">The preview shows exactly what the Kindle draws: 600&times;800, 16 grays. The Kindle checks for a new image every 30 seconds.</p>
+</main>
+<script src="/kindle/kindle.js"></script>
+</body>
+</html>
