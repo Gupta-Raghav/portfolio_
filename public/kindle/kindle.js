@@ -22,6 +22,9 @@
   $('flip').onclick = () => { state.flip = !state.flip; render(); };
   document.querySelectorAll('input[name=mode]').forEach((r) => (r.onchange = render));
   $('contrast').onchange = render;
+  $('bright').oninput = render;
+  $('cont').oninput = render;
+  $('resetTone').onclick = () => { $('bright').value = 15; $('cont').value = 10; render(); };
   $('sendBtn').onclick = send;
 
   function load(f) {
@@ -54,12 +57,13 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     const data = ctx.getImageData(0, 0, W, H);
-    toKindleGray(data.data, $('contrast').checked);
+    toKindleGray(data.data, $('contrast').checked, +$('bright').value, +$('cont').value);
     ctx.putImageData(data, 0, 0);
   }
 
   // Luma, optional 1% contrast stretch, then Floyd-Steinberg dither to 16 gray levels.
-  function toKindleGray(px, stretch) {
+  // Brightness is a gamma lift (e-ink renders midtones darker than a monitor); contrast pivots around mid-gray.
+  function toKindleGray(px, stretch, bright, cont) {
     const n = W * H, g = new Float32Array(n);
     for (let i = 0; i < n; i++) g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
     if (stretch) {
@@ -71,6 +75,12 @@
       acc = 0;
       while (hi > 0 && (acc += hist[hi]) < cut) hi--;
       if (hi > lo) for (let i = 0; i < n; i++) g[i] = ((g[i] - lo) * 255) / (hi - lo);
+    }
+    const gamma = 1 - bright / 100, k = 1 + cont / 100;
+    for (let i = 0; i < n; i++) {
+      let v = Math.min(255, Math.max(0, g[i])) / 255;
+      v = Math.pow(v, gamma);
+      g[i] = ((v - 0.5) * k + 0.5) * 255;
     }
     const step = 255 / (LEVELS - 1);
     for (let y = 0; y < H; y++) {

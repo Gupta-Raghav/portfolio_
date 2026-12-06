@@ -25,6 +25,11 @@
       <label><input type="radio" name="mode" value="fit"> Fit (white bars)</label>
       <label><input type="checkbox" id="contrast" checked> Auto contrast</label>
     </div>
+    <div class="controls">
+      <label>Brightness <input type="range" id="bright" min="-50" max="50" value="15"></label>
+      <label>Contrast <input type="range" id="cont" min="-50" max="50" value="10"></label>
+      <button id="resetTone">Reset</button>
+    </div>
     <div class="send">
       <input id="key" type="password" placeholder="Upload key" autocomplete="off">
       <label><input type="checkbox" id="remember"> Remember on this device</label>
